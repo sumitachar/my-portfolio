@@ -1,44 +1,61 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { nightLightsOn, onNightLights, toggleNightLights } from '../../lib/nightLights';
 
 const INTERACTIVE = 'input, textarea, select, button, a, label, [contenteditable="true"], [role="dialog"], svg[role="img"]';
-const SAG = 34;      // how far each swag of wire hangs, px
-const BULBS = 4;     // per swag
 
-/** A string of bulbs hanging in swags across the full width of a section. */
-function Garland({ width, top }) {
-  const { wire, bulbs } = useMemo(() => {
-    const swags = Math.max(2, Math.round(width / 300));
-    const w = width / swags;
-    return {
-      wire: Array.from({ length: swags }, (_, i) => `M${i * w} 0Q${(i + 0.5) * w} ${SAG * 2} ${(i + 1) * w} 0`).join(''),
-      bulbs: Array.from({ length: swags * BULBS }, (_, n) => {
-        const t = ((n % BULBS) + 0.5) / BULBS;
-        return { x: (Math.floor(n / BULBS) + t) * w, y: 4 * SAG * t * (1 - t) };
-      }),
-    };
-  }, [width]);
+/* Each section is a room with its own light piece and its own pair of colours. */
+const ROOMS = {
+  top: { light: 'halo', colours: ['--aqua', '--peach'] },
+  services: { light: 'window', colours: ['--peach', '--aqua'] },
+  work: { light: 'beams', colours: ['--sky-light', '--aqua'] },
+  process: { light: 'tubes', colours: ['--aqua', '--peach'] },
+  about: { light: 'sunset', colours: ['--peach', '--sky-light'] },
+  experience: { light: 'window', colours: ['--sky-light', '--peach'] },
+  skills: { light: 'beams', colours: ['--aqua', '--peach'] },
+  faq: { light: 'halo', colours: ['--peach', '--sky-light'] },
+  contact: { light: 'sunset', colours: ['--peach', '--aqua'] },
+};
+const PLAIN = { light: null, colours: ['--sky-light', '--aqua'] }; // short strips and the footer: a wash of light only
 
-  return (
-    <div className="night-garland" style={{ top }}>
-      <svg width={width} height={SAG + 4} className="absolute left-0 top-0 overflow-visible"><path d={wire} fill="none" stroke="rgb(255 236 210 / 0.28)" strokeWidth="1.25" /></svg>
-      {bulbs.map((b, i) => (
-        <span key={i} className={`night-bulb ${i % 3 === 1 ? 'night-bulb-accent' : ''}`} style={{ left: b.x, top: b.y, '--i': i % 7 }} />
-      ))}
-    </div>
-  );
-}
+/** Ring lamp that draws itself. */
+const Halo = () => (
+  <svg className="night-halo" viewBox="0 0 400 400" fill="none">
+    <circle className="night-halo-glow" cx="200" cy="200" r="150" pathLength="1" />
+    <circle className="night-halo-core" cx="200" cy="200" r="150" pathLength="1" />
+  </svg>
+);
+
+/** Light falling through a window, with a plant swaying in it. */
+const FROND = 'M0 0C10-34 8-78-8-120C-26-82-24-36 0 0Z';
+const WindowLight = () => (
+  <svg className="night-window" viewBox="0 0 420 520">
+    <g className="night-panes">
+      {[0, 1, 2].flatMap((r) => [0, 1].map((c) => <rect key={`${r}${c}`} x={c * 212} y={r * 176} width="200" height="164" rx="3" />))}
+    </g>
+    <g className="night-plant" transform="translate(300 540)">
+      {[-62, -40, -20, 0, 18, 38, 60].map((deg, i) => <path key={deg} d={FROND} transform={`rotate(${deg}) scale(${2.5 - Math.abs(3 - i) * 0.22})`} />)}
+    </g>
+  </svg>
+);
+
+const LIGHTS = {
+  halo: Halo,
+  window: WindowLight,
+  sunset: () => <div className="night-sunset" />,
+  beams: () => <div className="night-beams"><i /><i /><i /></div>,
+  tubes: () => <div className="night-tubes"><i /><i /><i /></div>,
+};
 
 /**
- * Night decoration. Hidden normally; a double-tap (or double-click) dims the room and lights
- * every section: a string of bulbs along the top, lamps washing the walls and a picture light
- * over each card. Sections switch on as they scroll into view. Styles live in index.css.
+ * Night lighting. Hidden normally; a double-tap (or double-click) spreads night out from the
+ * tap and lights every section with its own piece: a ring lamp, window light, ceiling beams,
+ * light tubes or a sunset lamp. Cards are lit from behind in the room's colours. Sections
+ * switch on as they scroll into view. Styles live in index.css.
  */
 export default function NightLights({ ready }) {
   const on = useSyncExternalStore(onNightLights, nightLightsOn);
   const [hosts, setHosts] = useState([]);
-  const [width, setWidth] = useState(0);
   const [hint, setHint] = useState(false);
   const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches);
 
@@ -48,7 +65,7 @@ export default function NightLights({ ready }) {
     const flip = (e) => {
       if (e.target.closest?.(INTERACTIVE)) return;
       window.getSelection()?.removeAllRanges(); // a double-click also selects a word
-      toggleNightLights();
+      toggleNightLights(e.clientX, e.clientY);
       setHint(false);
     };
     const tap = (e) => {
@@ -70,30 +87,26 @@ export default function NightLights({ ready }) {
   useEffect(() => {
     if (!ready) return;
     try { if (localStorage.getItem('night-hint')) return; localStorage.setItem('night-hint', '1'); } catch { return; }
-    const show = setTimeout(() => setHint(true), 2500);
+    const show = setTimeout(() => setHint(!nightLightsOn()), 2500);
     const hide = setTimeout(() => setHint(false), 9500);
     return () => { clearTimeout(show); clearTimeout(hide); };
   }, [ready]);
 
-  // only while on: hang the lights and switch each section on as it comes into view
+  // only while on: place the lights and switch each section on as it comes into view
   useEffect(() => {
     if (!on) return;
     const sections = [...document.querySelectorAll('main > section, footer')];
-    const measure = () => {
-      setWidth(document.documentElement.clientWidth);
-      setHosts(sections.map((el) => ({
-        el: el.querySelector('[data-pin]') ?? el,
-        // short strips have no room for a garland above their content
-        garland: el.id === 'top' ? 70 : el.id ? 0 : null,
-      })));
-    };
-    measure();
+    const place = requestAnimationFrame(() => setHosts(sections.map((section) => {
+      const room = ROOMS[section.id] ?? PLAIN;
+      section.style.setProperty('--room', `var(${room.colours[0]})`);
+      section.style.setProperty('--room-2', `var(${room.colours[1]})`);
+      return { el: section.querySelector('[data-pin]') ?? section, light: room.light };
+    })));
     const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-lit', e.isIntersecting)), { rootMargin: '-12% 0px -12% 0px' });
     sections.forEach((s) => io.observe(s));
-    window.addEventListener('resize', measure);
     return () => {
+      cancelAnimationFrame(place);
       io.disconnect();
-      window.removeEventListener('resize', measure);
       sections.forEach((s) => s.removeAttribute('data-lit'));
     };
   }, [on]);
@@ -101,11 +114,14 @@ export default function NightLights({ ready }) {
   return (
     <>
       <div className="night-veil" aria-hidden="true" />
-      {on && hosts.map(({ el, garland }, i) => createPortal(
-        <div className="night-decor" aria-hidden="true">
-          <div className={`night-wall ${i % 2 ? 'night-wall-flip' : ''}`} />
-          {garland != null && <Garland width={width} top={garland} />}
-        </div>, el, `night-${i}`))}
+      {on && hosts.map(({ el, light }, i) => {
+        const Light = LIGHTS[light];
+        return createPortal(
+          <div className="night-decor" aria-hidden="true">
+            <div className="night-wall" />
+            {Light && <Light />}
+          </div>, el, `night-${i}`);
+      })}
 
       <p className="sr-only" role="status">{on ? 'Night lights on' : ''}</p>
       <div

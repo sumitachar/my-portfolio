@@ -4,13 +4,16 @@ let changedAt = 0;
 
 export const nightLightsOn = () => on;
 
-export function toggleNightLights() {
+/** x, y: where the visitor tapped, so the light can spread from there. */
+export function toggleNightLights(x = window.innerWidth / 2, y = 0) {
   // phones can report one double-tap twice (as taps and as a dblclick)
   const now = performance.now();
   if (now - changedAt < 450) return;
   changedAt = now;
   on = !on;
-  document.documentElement.classList.toggle('night-lights', on);
+  const html = document.documentElement;
+  html.style.setProperty('--tap', `${Math.round(x)}px ${Math.round(y)}px`);
+  html.classList.toggle('night-lights', on);
   window.dispatchEvent(new CustomEvent('nightlights', { detail: on }));
 }
 

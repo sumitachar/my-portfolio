@@ -87,11 +87,11 @@ export default function Navbar({ ready }) {
 
             <div className="flex items-center gap-2 md:gap-3">
               <button
-                onClick={toggleNightLights}
+                onClick={(e) => toggleNightLights(e.clientX || undefined, e.clientY || undefined)}
                 aria-pressed={night}
                 aria-label="Night lights"
                 title={night ? 'Turn off the night lights (or double-click anywhere)' : 'Turn on the night lights (or double-click anywhere)'}
-                className={`grid place-items-center w-10 h-10 rounded-full border transition-colors ${night ? 'border-[rgb(var(--lamp-rgb)/0.6)] bg-[rgb(var(--lamp-rgb)/0.16)] text-[rgb(var(--lamp-rgb))]' : 'border-[var(--line)] text-white/60 hover:text-white'}`}
+                className={`grid place-items-center w-10 h-10 rounded-full border transition-colors ${night ? 'border-[rgb(var(--aqua)/0.6)] bg-[rgb(var(--aqua)/0.16)] text-[rgb(var(--aqua))]' : 'border-[var(--line)] text-white/60 hover:text-white'}`}
               >
                 {night ? <Lightbulb size={17} /> : <LightbulbOff size={17} />}
               </button>
