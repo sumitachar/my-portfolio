@@ -53,6 +53,18 @@ const SECTIONS = [
     }), (v) => v.title),
   },
   {
+    key: 'showcase', label: 'More builds', hint: 'Completed projects shown as a grid of screenshots under the live projects.',
+    schema: arr(obj({
+      title: text('Title'),
+      slug: text('Slug', 'Short id, e.g. "saarvya-crm". A screenshot file with this name in src/assets/projects is used automatically.'),
+      category: text('Category'),
+      description: area('Description'),
+      tags: list('Built with'),
+      live: text('Live URL', 'Optional. When set, the card links to it.'),
+      imageUrl: text('Screenshot URL', 'Optional: a link to an image. Overrides the bundled screenshot.'),
+    }), (v) => v.title),
+  },
+  {
     key: 'processSteps', label: 'Process', hint: 'The steps of the pinned Process walkthrough.',
     schema: arr(obj({ step: text('Step number', 'e.g. 01'), title: text('Title'), time: text('Time label', 'e.g. "Within 24–48h"'), text: area('Description') }), (v) => `${v.step ?? ''} ${v.title ?? ''}`),
   },

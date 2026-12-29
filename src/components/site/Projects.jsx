@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { gsap, useGSAP, prefersReducedMotion } from '../../lib/gsap';
-import { projects } from '../../data/portfolio';
+import { projects, showcase } from '../../data/portfolio';
 import SectionLabel from './SectionLabel';
 
 const host = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -123,6 +123,51 @@ function FeatureCard({ project, index, total }) {
   );
 }
 
+/** Completed builds as a two-column grid of screenshots with their stack. */
+function ShowcaseGrid({ items, offset }) {
+  return (
+    <div className="mt-24 md:mt-32">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">More builds</p>
+        <p className="text-sm text-white/45 max-w-sm">Complete applications designed and built end to end. Screens show demo data.</p>
+      </div>
+
+      <ul className="grid gap-6 md:grid-cols-2">
+        {items.map((p, i) => {
+          const live = isLive(p);
+          const Shell = live ? 'a' : 'div';
+          const wide = i === 0 && items.length % 2 === 1;
+          return (
+            <li key={p.id ?? p.slug ?? i} data-build className={wide ? 'md:col-span-2' : ''}>
+              <Shell
+                {...(live ? { href: p.live, target: '_blank', rel: 'noreferrer', 'data-cursor': 'Visit' } : {})}
+                className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--color-surface-2)] p-3"
+              >
+                <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-[#111113] aspect-[1424/769]">
+                  {p.image
+                    ? <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]" />
+                    : <MockArt project={p} />}
+                </div>
+                <div className="flex flex-1 flex-col p-4 md:p-5">
+                  <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.15em] text-white/40">
+                    <span className="text-primary-400">{pad(offset + i + 1)}</span>
+                    <span className="ml-auto">{p.category}</span>
+                  </div>
+                  <h4 className="mt-3 font-display text-2xl md:text-3xl font-semibold tracking-[-0.03em] text-white">{p.title}</h4>
+                  <p className="mt-3 max-w-xl text-sm md:text-base text-white/60 leading-relaxed">{p.description}</p>
+                  <ul aria-label="Built with" className="mt-auto flex flex-wrap gap-2 pt-5">
+                    {p.tags.map((t) => <li key={t} className="rounded-full border border-[var(--line)] px-3 py-1 font-mono text-[11px] text-white/65">{t}</li>)}
+                  </ul>
+                </div>
+              </Shell>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 /** Typographic index of private work; a preview card follows the cursor on hover. */
 function PrivateIndex({ others, offset }) {
   const wrap = useRef(null);
@@ -163,6 +208,7 @@ function PrivateIndex({ others, offset }) {
                   {p.title}
                 </h4>
                 <p className="mt-2 text-sm text-white/50 leading-relaxed lg:hidden">{p.description}</p>
+                {p.image && <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" decoding="async" className="mt-4 w-full rounded-xl border border-white/[0.06] lg:hidden" />}
               </div>
               <ul className="hidden md:flex flex-wrap gap-2">
                 {p.tags.map((t) => <li key={t} className="rounded-full border border-[var(--line)] px-3 py-1 font-mono text-[11px] text-white/55">{t}</li>)}
@@ -181,7 +227,9 @@ function PrivateIndex({ others, offset }) {
       >
         {current && (
           <div className="rounded-2xl border border-[var(--line-strong)] bg-[var(--color-surface-2)] p-2.5 shadow-2xl shadow-black/50">
-            <div className="h-[190px]"><MockArt project={current} /></div>
+            {current.image
+              ? <img src={current.image} alt="" className="w-full rounded-2xl border border-white/[0.06] aspect-[1424/769] object-cover object-top" />
+              : <div className="h-[190px]"><MockArt project={current} /></div>}
             <p className="px-2 pt-3 pb-1 text-[13px] leading-relaxed text-white/65">{current.description}</p>
           </div>
         )}
@@ -193,6 +241,7 @@ function PrivateIndex({ others, offset }) {
 export default function Projects() {
   const root = useRef(null);
   const { featured, others } = splitProjects();
+  const total = projects.length + showcase.length;
 
   useGSAP(() => {
     if (prefersReducedMotion()) return;
@@ -226,6 +275,10 @@ export default function Projects() {
       });
     });
 
+    q('[data-build]').forEach((el) => {
+      gsap.from(el, { y: 40, opacity: 0, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
+    });
+
     const rows = q('[data-index-row]');
     if (rows.length) {
       gsap.from(rows, {
@@ -243,18 +296,20 @@ export default function Projects() {
         <div className="flex flex-wrap items-end justify-between gap-8 mb-14 md:mb-20">
           <h2 className="font-display text-white text-5xl md:text-7xl xl:text-8xl font-semibold tracking-[-0.045em] leading-[0.9]">
             Selected <span className="text-gradient">work</span>
-            <sup className="ml-2 align-top font-mono text-sm md:text-base font-normal tracking-normal text-white/40">({pad(projects.length)})</sup>
+            <sup className="ml-2 align-top font-mono text-sm md:text-base font-normal tracking-normal text-white/40">({pad(total)})</sup>
           </h2>
           <p className="max-w-sm text-white/50 leading-relaxed">
-            Live products shipped for real businesses, followed by private systems: ERP, analytics dashboards and pharmacy management.
+            Live products shipped for real businesses, more complete builds with their stack, and private systems: ERP, analytics dashboards and pharmacy management.
           </p>
         </div>
 
         <div>
-          {featured.map((p, i) => <FeatureCard key={p.id ?? p.slug ?? i} project={p} index={i} total={projects.length} />)}
+          {featured.map((p, i) => <FeatureCard key={p.id ?? p.slug ?? i} project={p} index={i} total={total} />)}
         </div>
 
-        {others.length > 0 && <PrivateIndex others={others} offset={featured.length} />}
+        {showcase.length > 0 && <ShowcaseGrid items={showcase} offset={featured.length} />}
+
+        {others.length > 0 && <PrivateIndex others={others} offset={featured.length + showcase.length} />}
       </div>
     </section>
   );

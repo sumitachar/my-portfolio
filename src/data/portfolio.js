@@ -177,6 +177,58 @@ const hydrateProjects = (list) =>
 
 export let projects = hydrateProjects(projectsDefault);
 
+// Completed builds shown as a screenshot grid under the live projects. They have no public link yet;
+// add a `live` URL to an entry and its card becomes clickable.
+const showcaseDefault = [
+  {
+    id: 101,
+    slug: "saarvya-crm",
+    title: "Saarvya CRM",
+    description:
+      "Multi-tenant CRM for local shops: customers, invoices, payments, stock, a sales pipeline and an online storefront, with role-based access.",
+    tags: ["Next.js", "TypeScript", "NestJS", "PostgreSQL", "Redis"],
+    category: "CRM · SaaS",
+  },
+  {
+    id: 102,
+    slug: "edumanage",
+    title: "EduManage",
+    description:
+      "Academic management system covering students, teachers, courses, timetable, attendance, exams and reports, with separate access for each role.",
+    tags: ["React.js", "Tailwind CSS", "Express.js", "MySQL"],
+    category: "Education system",
+  },
+  {
+    id: 103,
+    slug: "sramajibi",
+    title: "Sramajibi",
+    description:
+      "Marketplace for finding and booking local workers, with a customer and worker web app, a mobile app, live chat and an admin panel.",
+    tags: ["Next.js", "NestJS", "PostgreSQL", "Socket.IO", "React Native"],
+    category: "Marketplace",
+  },
+  {
+    id: 104,
+    slug: "aurelle",
+    title: "Aurelle",
+    description:
+      "Luxury perfume store with a scroll-driven 3D bottle, product pages and checkout.",
+    tags: ["Next.js", "Three.js", "GSAP", "MySQL"],
+    category: "E-commerce",
+  },
+  {
+    id: 105,
+    slug: "drop-day",
+    title: "Drop Day",
+    description:
+      "Flash-sale storefront for limited stock: live inventory, 60-second holds and countdowns to each drop.",
+    tags: ["React.js", "TypeScript", "Zustand", "Tailwind CSS"],
+    category: "E-commerce",
+  },
+];
+
+export let showcase = hydrateProjects(showcaseDefault);
+
 export let experience = [
   {
     role: "Software Engineer",
@@ -285,13 +337,13 @@ export const navLinks = [
  * reads the edited values.
  * ------------------------------------------------------------------ */
 
-export const EDITABLE_SECTIONS = ['personalInfo', 'stats', 'trustPoints', 'services', 'projects', 'processSteps', 'experience', 'stackLayers', 'techStack', 'faqs'];
+export const EDITABLE_SECTIONS = ['personalInfo', 'stats', 'trustPoints', 'services', 'projects', 'showcase', 'processSteps', 'experience', 'stackLayers', 'techStack', 'faqs'];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const stripProject = ({ image, gradient, github, featured, ...rest }) => rest; // eslint-disable-line no-unused-vars
 
 const DEFAULTS = clone({
-  personalInfo, stats, trustPoints, services, projects: projectsDefault, processSteps, experience, stackLayers, techStack, faqs,
+  personalInfo, stats, trustPoints, services, projects: projectsDefault, showcase: showcaseDefault, processSteps, experience, stackLayers, techStack, faqs,
 });
 
 /** Built-in default for one section (used by "Reset section" in the editor). */
@@ -300,7 +352,7 @@ export const getDefaultSection = (key) => clone(DEFAULTS[key]);
 /** Current content as plain JSON (what the editor edits and what gets saved). */
 export function getEditableContent() {
   return clone({
-    personalInfo, stats, trustPoints, services, projects: projects.map(stripProject), processSteps, experience, stackLayers, techStack, faqs,
+    personalInfo, stats, trustPoints, services, projects: projects.map(stripProject), showcase: showcase.map(stripProject), processSteps, experience, stackLayers, techStack, faqs,
   });
 }
 
@@ -313,6 +365,7 @@ export function applyContent(c) {
   if (arr('trustPoints')) trustPoints = c.trustPoints;
   if (arr('services')) services = c.services;
   if (arr('projects')) projects = hydrateProjects(c.projects);
+  if (arr('showcase')) showcase = hydrateProjects(c.showcase);
   if (arr('processSteps')) processSteps = c.processSteps;
   if (arr('experience')) experience = c.experience;
   if (arr('stackLayers')) stackLayers = c.stackLayers;
