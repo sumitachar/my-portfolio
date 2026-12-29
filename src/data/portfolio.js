@@ -171,14 +171,27 @@ const projectsDefault = [
   },
 ];
 
+// Public repositories by project slug. Used until a project has its own list saved from the admin panel.
+const REPOS = {
+  "saarvya-crm": ["https://github.com/sumitachar/enterprise-crm"],
+  "drop-day": ["https://github.com/sumitachar/drop-day"],
+  safarioo: ["https://github.com/sumitachar/safarioo"],
+};
+
 /** Fill in defaults and resolve the screenshot: an uploaded/linked imageUrl wins, else a bundled file named after the slug. */
 const hydrateProjects = (list) =>
-  list.map((p, i) => ({ gradient: graphite, github: "#", live: "#", featured: true, ...p, id: p.id ?? i + 1, image: p.imageUrl || shot(p.slug) }));
+  list.map((p, i) => ({
+    gradient: graphite, live: "#", featured: true, ...p,
+    id: p.id ?? i + 1,
+    tags: p.tags ?? [],
+    image: p.imageUrl || shot(p.slug),
+    github: (p.github ?? REPOS[p.slug] ?? []).filter((u) => /^https:\/\/github\.com\//.test(u)),
+  }));
 
 export let projects = hydrateProjects(projectsDefault);
 
-// Completed builds shown as a screenshot grid under the live projects. They have no public link yet;
-// add a `live` URL to an entry and its card becomes clickable.
+// Completed builds shown in the project explorer under the live projects.
+// Add a `live` URL to an entry to give it a "Visit site" button.
 const showcaseDefault = [
   {
     id: 101,
@@ -367,7 +380,7 @@ export const navLinks = [
 export const EDITABLE_SECTIONS = ['personalInfo', 'stats', 'trustPoints', 'services', 'projects', 'showcase', 'processSteps', 'experience', 'stackLayers', 'techStack', 'faqs'];
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const stripProject = ({ image, gradient, github, featured, ...rest }) => rest; // eslint-disable-line no-unused-vars
+const stripProject = ({ image, gradient, featured, ...rest }) => rest; // eslint-disable-line no-unused-vars
 
 const DEFAULTS = clone({
   personalInfo, stats, trustPoints, services, projects: projectsDefault, showcase: showcaseDefault, processSteps, experience, stackLayers, techStack, faqs,

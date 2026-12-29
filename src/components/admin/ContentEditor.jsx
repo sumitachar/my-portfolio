@@ -40,7 +40,7 @@ const SECTIONS = [
     schema: arr(obj({ title: text('Title'), text: area('Description'), tags: list('Deliverables') }), (v) => v.title),
   },
   {
-    key: 'projects', label: 'Projects', hint: 'Live projects with a screenshot appear as large panels; the rest appear in the private index.',
+    key: 'projects', label: 'Projects', hint: 'Live projects with a screenshot appear as large panels; the rest appear under More builds.',
     schema: arr(obj({
       title: text('Title'),
       slug: text('Slug', 'Short id, e.g. "animora". A screenshot file with this name in src/assets/projects is used automatically.'),
@@ -48,19 +48,21 @@ const SECTIONS = [
       description: area('Description'),
       tags: list('Built with'),
       live: text('Live URL', 'Leave empty (or "#") for private projects.'),
+      github: list('GitHub links', 'Full https://github.com/... links. Use public repositories only: visitors get a "not found" page for private ones.'),
       imageUrl: text('Screenshot URL', 'Optional: a link to an image. Overrides the bundled screenshot.'),
       private: { type: 'bool', label: 'Private client project' },
     }), (v) => v.title),
   },
   {
-    key: 'showcase', label: 'More builds', hint: 'Completed projects shown as a grid of screenshots under the live projects.',
+    key: 'showcase', label: 'More builds', hint: 'Completed projects shown in the project explorer under the live projects.',
     schema: arr(obj({
       title: text('Title'),
       slug: text('Slug', 'Short id, e.g. "saarvya-crm". A screenshot file with this name in src/assets/projects is used automatically.'),
       category: text('Category'),
       description: area('Description'),
       tags: list('Built with'),
-      live: text('Live URL', 'Optional. When set, the card links to it.'),
+      live: text('Live URL', 'Optional. When set, the project gets a "Visit site" button.'),
+      github: list('GitHub links', 'Full https://github.com/... links. Use public repositories only: visitors get a "not found" page for private ones.'),
       imageUrl: text('Screenshot URL', 'Optional: a link to an image. Overrides the bundled screenshot.'),
     }), (v) => v.title),
   },

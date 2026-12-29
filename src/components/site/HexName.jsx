@@ -18,7 +18,7 @@ const hexPoints = (cx, cy, r) =>
  * left → right across the word, lightness top → bottom.
  */
 function buildCells(text, width) {
-  const s = width < 640 ? Math.max(width / 62, 4.5) : width / 118; // hexagon radius
+  const s = width < 640 ? Math.max(width / 96, 3) : width / 118; // hexagon radius: fine enough to keep the letters readable
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   ctx.font = '700 100px Geist, system-ui, sans-serif';
   const probe = ctx.measureText(text);
@@ -58,6 +58,7 @@ function buildCells(text, width) {
 export default function HexName({ text }) {
   const wrap = useRef(null);
   const svg = useRef(null);
+  const entered = useRef(false);
   const [width, setWidth] = useState(0);
   const [fontReady, setFontReady] = useState(false);
   const [hover, setHover] = useState(null);
@@ -82,7 +83,7 @@ export default function HexName({ text }) {
 
   // hexagons pop in from random positions the first time the footer scrolls into view
   useGSAP(() => {
-    if (!grid || prefersReducedMotion()) return;
+    if (!grid || entered.current || prefersReducedMotion()) return;
     gsap.from(svg.current.querySelectorAll('[data-i]'), {
       scale: 0,
       opacity: 0,
@@ -90,9 +91,10 @@ export default function HexName({ text }) {
       duration: 0.6,
       ease: 'back.out(2)',
       stagger: { amount: 1.2, from: 'random' },
-      scrollTrigger: { trigger: svg.current, start: 'top 90%', once: true },
+      scrollTrigger: { trigger: svg.current, start: 'top 90%', once: true, onEnter: () => { entered.current = true; } },
     });
-  }, { dependencies: [grid], scope: wrap });
+    // a new size draws new hexagons, so drop the old animation instead of leaving them half-hidden
+  }, { dependencies: [grid], scope: wrap, revertOnUpdate: true });
 
   // nearest hexagon to the pointer (so the small gaps between hexagons still count)
   const cellAt = (e) => {
@@ -118,7 +120,7 @@ export default function HexName({ text }) {
     svg.current.querySelectorAll('[data-i]').forEach((el) => {
       const c = grid.cells[el.dataset.i];
       const dist = Math.hypot(c.x - cell.x, c.y - cell.y);
-      gsap.fromTo(el, { scale: 1 }, {
+      gsap.fromTo(el, { scale: 1, opacity: 1 }, { // opacity: the click may interrupt the entrance
         scale: 0.35, duration: 0.22, yoyo: true, repeat: 1, ease: 'power2.in',
         transformOrigin: '50% 50%', delay: (dist / grid.width) * 0.9, overwrite: true,
       });
@@ -145,7 +147,7 @@ export default function HexName({ text }) {
             onClick={(e) => { const i = cellAt(e); if (i != null) pick(i); }}
           >
             {grid.cells.map((c, i) => (
-              <polygon key={i} data-i={i} points={hexPoints(c.x, c.y, grid.s * 0.9)} fill={c.hex} />
+              <polygon key={`${grid.width}-${i}`} data-i={i} points={hexPoints(c.x, c.y, grid.s * 0.9)} fill={c.hex} />
             ))}
             {/* hover: lift the hexagon above its neighbours */}
             {hovered && (
