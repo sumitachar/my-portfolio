@@ -207,7 +207,7 @@ export default function ProjectExplorer({ items, offset }) {
         ))}
       </div>
 
-      <div className="relative isolate flex flex-col overflow-clip rounded-[28px] border border-[var(--line)] bg-[var(--color-surface-2)]">
+      <div data-lamp className="relative isolate flex flex-col overflow-clip rounded-[28px] border border-[var(--line)] bg-[var(--color-surface-2)]">
         {/* the screenshot, heavily blurred, lights the stage in the project's own colours */}
         {current.image && (
           <img key={current.id} src={current.image} alt="" aria-hidden="true" className="absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-30 blur-[70px] saturate-150 [html.light_&]:opacity-[0.13]" />

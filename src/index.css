@@ -152,6 +152,59 @@ a.glass-pearl:hover, button.glass-pearl:hover, .glass-pearl.spotlight:hover { bo
 /* outlined text that stays legible (used in the About values ticker) */
 .text-outline-strong { color: transparent; -webkit-text-stroke: 1px rgb(var(--white) / 0.4); }
 
-/* torch mode: the flashlight (plus a precise dot) replaces the cursor */
-html.torch-on, html.torch-on * { cursor: none !important; }
-html.torch-on [data-cursor-ring] { display: none !important; }
+/* ---------- Night lights: the room dims and every section and card gets its own lamp ----------
+   --lamp runs 0 → 1 on each section as it lights up; everything inside scales its light by it. */
+@property --lamp { syntax: '<number>'; inherits: true; initial-value: 0; }
+:root { --lamp-rgb: 255 190 112; }
+html { touch-action: manipulation; } /* a double-tap switches the lights instead of zooming */
+
+.night-veil {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
+  background: linear-gradient(rgb(13 8 5 / 0.82), rgb(7 5 8 / 0.94));
+}
+html.night-lights .night-veil { opacity: 1; }
+
+html.night-lights [data-lit] { --lamp: 1; animation: lamp-on 1.3s ease-out; }
+@keyframes lamp-on { 0% { --lamp: 0; } 18% { --lamp: 0.55; } 30% { --lamp: 0.2; } 100% { --lamp: 1; } }
+
+/* light on the wall: one lamp shining up and down on each side, plus the glow under the garland */
+.night-decor { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.night-wall {
+  position: absolute; inset: 0; opacity: var(--lamp);
+  background:
+    radial-gradient(70% 260px at 50% 0, rgb(var(--lamp-rgb) / 0.17), transparent),
+    radial-gradient(min(34vw, 460px) 420px at 0 420px, rgb(var(--lamp-rgb) / 0.2), transparent) 0 0 / 100% 1300px,
+    radial-gradient(min(34vw, 460px) 420px at 100% 780px, rgb(var(--primary-500) / 0.12), transparent) 0 0 / 100% 1300px; /* tall sections get a pair every 1300px */
+}
+.night-wall-flip { transform: scaleX(-1); }
+
+.night-garland { position: absolute; left: 0; right: 0; height: 60px; opacity: calc(0.25 + 0.75 * var(--lamp)); }
+.night-bulb {
+  --c: var(--lamp-rgb);
+  position: absolute; width: 9px; height: 12px; margin-left: -4.5px; border-radius: 45% 45% 50% 50%;
+  background: rgb(255 246 228); opacity: calc(0.15 + 0.85 * var(--lamp));
+}
+.night-bulb-accent { --c: var(--primary-500); }
+.night-bulb::before { content: ''; position: absolute; left: 2.5px; top: -4px; width: 4px; height: 5px; border-radius: 1px; background: #5b4a38; }
+.night-bulb::after {
+  content: ''; position: absolute; inset: -34px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--c) / 0.75), rgb(var(--c) / 0.2) 32%, transparent 68%);
+}
+[data-lit] .night-bulb::after { animation: bulb-breathe 4.2s ease-in-out calc(var(--i) * -0.9s) infinite; }
+@keyframes bulb-breathe { 50% { opacity: 0.55; } }
+
+/* a picture light over every card: a lit strip on the top edge with its light falling down the card */
+html.night-lights [data-lit] :is(.glass-pearl, [data-lamp]) {
+  border-color: rgb(var(--lamp-rgb) / calc(0.08 + 0.26 * var(--lamp)));
+  background-image:
+    radial-gradient(closest-side, rgb(255 240 214 / var(--lamp)), rgb(var(--lamp-rgb) / calc(0.7 * var(--lamp))) 55%, transparent),
+    radial-gradient(75% 85% at 50% 0, rgb(var(--lamp-rgb) / calc(0.24 * var(--lamp))), transparent);
+  background-size: min(60%, 340px) 5px, 100% 100%;
+  background-position: 50% -2px, 0 0;
+  background-repeat: no-repeat;
+  box-shadow: 0 18px 70px -18px rgb(var(--lamp-rgb) / calc(0.42 * var(--lamp)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.night-lights [data-lit], [data-lit] .night-bulb::after { animation: none !important; }
+}

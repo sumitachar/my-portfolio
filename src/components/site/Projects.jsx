@@ -20,7 +20,7 @@ const splitProjects = () => {
 function FeatureCard({ project, index, total }) {
   return (
     <article data-feature className="lg:sticky lg:top-[12vh] mb-6 lg:mb-[10vh]">
-      <div data-feature-inner className="relative h-full overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--color-surface-2)] grid lg:grid-cols-[0.8fr_1.6fr] items-center origin-top will-change-transform">
+      <div data-feature-inner data-lamp className="relative h-full overflow-hidden rounded-[28px] border border-[var(--line)] bg-[var(--color-surface-2)] grid lg:grid-cols-[0.8fr_1.6fr] items-center origin-top will-change-transform">
         {/* info */}
         <div className="relative flex flex-col justify-between gap-10 p-7 md:p-10 lg:p-12 order-2 lg:order-1">
           <div>

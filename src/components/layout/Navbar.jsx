@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Menu, X, ArrowUpRight, Flashlight, FlashlightOff } from 'lucide-react';
-import { getTorchMode, setTorchMode, torchSupported } from '../../lib/torch';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Menu, X, ArrowUpRight, Lightbulb, LightbulbOff } from 'lucide-react';
+import { nightLightsOn, onNightLights, toggleNightLights } from '../../lib/nightLights';
 import { navLinks, personalInfo } from '../../data/portfolio';
 import { gsap, useGSAP, ScrollTrigger } from '../../lib/gsap';
 import { useLenis, scrollToId } from '../site/SmoothScroll';
@@ -13,14 +13,7 @@ export default function Navbar({ ready }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
   const [scrolled, setScrolled] = useState(false);
-  const [torch, setTorchState] = useState(() => getTorchMode() === 'on');
-  const [canTorch] = useState(torchSupported);
-
-  useEffect(() => {
-    const sync = (e) => setTorchState(e.detail.mode === 'on');
-    window.addEventListener('torchchange', sync);
-    return () => window.removeEventListener('torchchange', sync);
-  }, []);
+  const night = useSyncExternalStore(onNightLights, nightLightsOn);
 
   const openRef = useRef(open);
   openRef.current = open;
@@ -93,17 +86,15 @@ export default function Navbar({ ready }) {
             </nav>
 
             <div className="flex items-center gap-2 md:gap-3">
-              {canTorch && (
-                <button
-                  onClick={() => setTorchMode(torch ? 'off' : 'on')}
-                  aria-pressed={torch}
-                  aria-label={torch ? 'Switch the lights on' : 'Turn on the torch'}
-                  title={torch ? 'Torch on: click (or double-click anywhere) to switch the lights on' : 'Turn on the torch (or double-click anywhere)'}
-                  className={`grid place-items-center w-9 h-9 rounded-full border transition-colors ${torch ? 'border-primary-500/60 bg-primary-500/15 text-primary-400' : 'border-[var(--line)] text-white/50 hover:text-white'}`}
-                >
-                  {torch ? <Flashlight size={16} /> : <FlashlightOff size={16} />}
-                </button>
-              )}
+              <button
+                onClick={toggleNightLights}
+                aria-pressed={night}
+                aria-label="Night lights"
+                title={night ? 'Turn off the night lights (or double-click anywhere)' : 'Turn on the night lights (or double-click anywhere)'}
+                className={`grid place-items-center w-10 h-10 rounded-full border transition-colors ${night ? 'border-[rgb(var(--lamp-rgb)/0.6)] bg-[rgb(var(--lamp-rgb)/0.16)] text-[rgb(var(--lamp-rgb))]' : 'border-[var(--line)] text-white/60 hover:text-white'}`}
+              >
+                {night ? <Lightbulb size={17} /> : <LightbulbOff size={17} />}
+              </button>
               <Magnetic className="hidden md:inline-block">
                 <button
                   onClick={() => go('contact')}
