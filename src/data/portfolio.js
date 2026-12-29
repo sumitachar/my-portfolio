@@ -208,6 +208,15 @@ const showcaseDefault = [
     category: "Marketplace",
   },
   {
+    id: 106,
+    slug: "sramajibi-mobile",
+    title: "Sramajibi Mobile App",
+    description:
+      "Mobile app for the Sramajibi marketplace: search for workers, request quotations, manage bookings and chat, with a separate worker side for jobs and earnings.",
+    tags: ["React Native", "Expo", "TypeScript", "NativeWind", "Redux Toolkit"],
+    category: "Mobile app",
+  },
+  {
     id: 104,
     slug: "aurelle",
     title: "Aurelle",
@@ -224,6 +233,24 @@ const showcaseDefault = [
       "Flash-sale storefront for limited stock: live inventory, 60-second holds and countdowns to each drop.",
     tags: ["React.js", "TypeScript", "Zustand", "Tailwind CSS"],
     category: "E-commerce",
+  },
+  {
+    id: 107,
+    slug: "safarioo",
+    title: "Safarioo",
+    description:
+      "Travel companion platform: find a squad for trips, movies and events, send join requests, and browse packages from travel agencies.",
+    tags: ["Next.js", "TypeScript", "NestJS", "Prisma", "PostgreSQL"],
+    category: "Travel platform",
+  },
+  {
+    id: 108,
+    slug: "bindfam",
+    title: "Bindfam",
+    description:
+      "Family app for parents: child profiles, growth and immunisation tracking, medical records, a shared calendar and family expenses.",
+    tags: ["React.js", "NestJS", "PostgreSQL", "Tailwind CSS"],
+    category: "Family & health",
   },
 ];
 
